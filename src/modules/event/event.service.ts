@@ -1,5 +1,5 @@
 // Event service: handle event business logic
-
+import { deleteEvent } from "./event.repository.js";
 import AppError from "../../utils/AppError.js";
 import {
   createEvent,
@@ -88,4 +88,27 @@ export const updateEventService = async (
   };
 
   return updateEvent(id, updateData, confirmedTickets);
+};
+// Delete event after checking ownership and bookings
+
+export const deleteEventService = async (id: number, organizerId: number) => {
+  const event = await getEventById(id);
+
+  if (!event) {
+    throw new AppError("Event not found", 404);
+  }
+
+  if (event.organizer_id !== organizerId) {
+    throw new AppError("You cannot delete this event", 403);
+  }
+
+  const confirmedTickets = await getConfirmedTicketsCount(id);
+
+  if (confirmedTickets > 0) {
+    throw new AppError("Cannot delete event with confirmed bookings", 400);
+  }
+
+  await deleteEvent(id);
+
+  return;
 };

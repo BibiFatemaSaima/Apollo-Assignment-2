@@ -6,6 +6,7 @@ import {
   getAllEventsController,
   getEventByIdController,
   updateEventController,
+  deleteEventController,
 } from "./event.controller.js";
 import { authenticate, authorize } from "../../middleware/auth.middleware.js";
 
@@ -24,3 +25,9 @@ router.patch(
 );
 
 export default router;
+router.delete(
+  "/:id",
+  authenticate,
+  authorize("organizer"),
+  deleteEventController,
+);
